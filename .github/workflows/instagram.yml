@@ -1,0 +1,24 @@
+name: Instagram auto post
+on:
+  schedule:
+    - cron: "30 5 * * *"    # 11:00 IST
+    - cron: "30 12 * * *"   # 18:00 IST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check or post
+        default: check
+  push:
+    paths: [autopost.py, .github/workflows/instagram.yml]
+permissions:
+  contents: read
+concurrency: instagram
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 autopost.py
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          MODE: ${{ github.event_name == 'push' && 'check' || inputs.mode || 'post' }}
