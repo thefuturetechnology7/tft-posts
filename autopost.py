@@ -51,6 +51,9 @@ def instagram():
         granted = {x["permission"] for x in call("me/permissions").get("data", []) if x["status"] == "granted"}
         missing = {"pages_manage_posts", "pages_read_engagement", "pages_show_list"} - granted
         print("Facebook permissions missing:", sorted(missing) if missing else "none")
+        token = call(PAGE, fields="access_token")["access_token"]
+        call(PAGE + "/published_posts", token=token, fields="message", limit=1)
+        print("Facebook page access OK")
         return
     recent = call(IG + "/media", fields="caption", limit=100).get("data", [])
     seen = {m.get("caption", "").strip() for m in recent}
