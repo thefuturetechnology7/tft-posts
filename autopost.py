@@ -41,6 +41,30 @@ def facebook(posts):
         r = call(PAGE + "/photos", {"url": RAW + p["file"], "caption": p["caption"]}, token=token)
         print("Facebook posted", p["file"], r.get("post_id"))
 
+def instagram_story(url):
+    box = call(IG + "/media", {"media_type": "STORIES", "image_url": url})["id"]
+    for _ in range(30):
+        status = call(box, fields="status_code")["status_code"]
+        if status == "FINISHED":
+            break
+        if status in ("ERROR", "EXPIRED"):
+            sys.exit("Instagram story failed: " + status)
+        time.sleep(5)
+    print("Instagram story posted", call(IG + "/media_publish", {"creation_id": box})["id"])
+
+def facebook_story(url):
+    token = call(PAGE, fields="access_token")["access_token"]
+    photo = call(PAGE + "/photos", {"url": url, "published": "false"}, token=token)["id"]
+    print("Facebook story posted", call(PAGE + "/photo_stories", {"photo_id": photo}, token=token).get("post_id"))
+
+def stories(file):
+    """Share a poster as a story on both accounts; a story problem never stops the posts."""
+    for post in (instagram_story, facebook_story):
+        try:
+            post(RAW + file)
+        except (Exception, SystemExit) as e:
+            print(f"::warning::{post.__name__} {file}: {e}")
+
 def instagram():
     posts = json.load(open("posts/posts.json", encoding="utf-8"))
     me = call(IG, fields="username")
@@ -76,6 +100,7 @@ def instagram():
     else:
         sys.exit("Image processing timed out")
     print("Posted", p["file"], call(IG + "/media_publish", {"creation_id": box})["id"])
+    stories(p["file"])
     if len(posts) - n < 6:
         print("::warning::Posters are about to run out")
 
@@ -133,6 +158,9 @@ def reels():
         sys.exit("; ".join(failed))
 
 def main():
+    if os.environ.get("MODE") == "story":      # manual test: today's evening poster
+        stories("p03.jpg")
+        return
     instagram()
     if os.environ.get("MODE") != "check":
         facebook(json.load(open("posts/posts.json", encoding="utf-8")))
