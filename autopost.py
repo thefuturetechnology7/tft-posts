@@ -54,6 +54,8 @@ def instagram():
         token = call(PAGE, fields="access_token")["access_token"]
         call(PAGE + "/published_posts", token=token, fields="message", limit=1)
         print("Facebook page access OK")
+        call(PAGE + "/video_reels", token=token, fields="description", limit=1)
+        print("Facebook reels access OK")
         return
     recent = call(IG + "/media", fields="caption", limit=100).get("data", [])
     seen = {m.get("caption", "").strip() for m in recent}
@@ -77,10 +79,64 @@ def instagram():
     if len(posts) - n < 6:
         print("::warning::Posters are about to run out")
 
+REELS = "https://raw.githubusercontent.com/thefuturetechnology7/tft-posts/main/reels/"
+
+def reels_due(now):
+    """Reels dated today (from 18:00) or missed in the last two days."""
+    out = []
+    for r in json.load(open("reels/reels.json", encoding="utf-8")):
+        age = (now.date() - dt.date.fromisoformat(r["date"])).days
+        if 0 < age <= 2 or (age == 0 and now.hour >= 18):
+            out.append(r)
+    return out
+
+def instagram_reel(r):
+    recent = call(IG + "/media", fields="caption", limit=100).get("data", [])
+    if r["caption"].strip() in {m.get("caption", "").strip() for m in recent}:
+        return
+    box = call(IG + "/media", {"media_type": "REELS", "video_url": REELS + r["file"],
+                               "caption": r["caption"], "share_to_feed": "true"})["id"]
+    for _ in range(60):
+        status = call(box, fields="status_code")["status_code"]
+        if status == "FINISHED":
+            break
+        if status in ("ERROR", "EXPIRED"):
+            sys.exit("Instagram reel processing failed: " + status)
+        time.sleep(10)
+    else:
+        sys.exit("Instagram reel processing timed out")
+    print("Instagram reel posted", r["file"], call(IG + "/media_publish", {"creation_id": box})["id"])
+
+def facebook_reel(r):
+    token = call(PAGE, fields="access_token")["access_token"]
+    recent = call(PAGE + "/video_reels", token=token, fields="description", limit=50).get("data", [])
+    if r["caption"].strip() in {m.get("description", "").strip() for m in recent}:
+        return
+    start = call(PAGE + "/video_reels", {"upload_phase": "start"}, token=token)
+    req = urllib.request.Request(start["upload_url"], b"",
+                                 {"Authorization": "OAuth " + token, "file_url": REELS + r["file"]})
+    with urllib.request.urlopen(req, timeout=300) as resp:
+        print("Facebook reel upload", json.load(resp))
+    call(PAGE + "/video_reels", {"upload_phase": "finish", "video_id": start["video_id"],
+                                 "video_state": "PUBLISHED", "description": r["caption"]}, token=token)
+    print("Facebook reel submitted", r["file"], start["video_id"])
+
+def reels():
+    failed = []
+    for r in reels_due(dt.datetime.now(IST)):
+        for post in (instagram_reel, facebook_reel):
+            try:
+                post(r)
+            except (Exception, SystemExit) as e:
+                failed.append(f"{post.__name__} {r['file']}: {e}")
+    if failed:
+        sys.exit("; ".join(failed))
+
 def main():
     instagram()
     if os.environ.get("MODE") != "check":
         facebook(json.load(open("posts/posts.json", encoding="utf-8")))
+        reels()
 
 if __name__ == "__main__":
     main()
