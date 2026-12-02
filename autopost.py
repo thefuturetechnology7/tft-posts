@@ -57,11 +57,11 @@ def facebook_story(url):
     photo = call(PAGE + "/photos", {"url": url, "published": "false"}, token=token)["id"]
     print("Facebook story posted", call(PAGE + "/photo_stories", {"photo_id": photo}, token=token).get("post_id"))
 
-def stories(file):
+def stories(file, base=None):
     """Share a poster as a story on both accounts; a story problem never stops the posts."""
     for post in (instagram_story, facebook_story):
         try:
-            post(RAW + file)
+            post((base or RAW) + file)
         except (Exception, SystemExit) as e:
             print(f"::warning::{post.__name__} {file}: {e}")
 
@@ -157,6 +157,44 @@ def reels():
     if failed:
         sys.exit("; ".join(failed))
 
+FEST = "https://raw.githubusercontent.com/thefuturetechnology7/tft-posts/main/festivals/"
+
+def festivals_due(now):
+    """Festival posters of today (first one from 11:00, second from 18:00) plus any missed yesterday."""
+    out = []
+    items = json.load(open("festivals/festivals.json", encoding="utf-8"))
+    for age, limit in ((1, 9), (0, sum(now.hour >= h for h in (11, 18)))):
+        day = [x for x in items if (now.date() - dt.date.fromisoformat(x["date"])).days == age]
+        out += day[:limit]
+    return out
+
+def festivals():
+    now = dt.datetime.now(IST)
+    for x in festivals_due(now):
+        try:
+            recent = call(IG + "/media", fields="caption", limit=100).get("data", [])
+            if x["caption"].strip() not in {m.get("caption", "").strip() for m in recent}:
+                box = call(IG + "/media", {"image_url": FEST + x["file"], "caption": x["caption"]})["id"]
+                for _ in range(30):
+                    status = call(box, fields="status_code")["status_code"]
+                    if status == "FINISHED":
+                        break
+                    if status in ("ERROR", "EXPIRED"):
+                        sys.exit("Instagram festival post failed: " + status)
+                    time.sleep(5)
+                print("Instagram festival posted", x["file"], call(IG + "/media_publish", {"creation_id": box})["id"])
+                stories(x["file"], FEST)
+        except (Exception, SystemExit) as e:
+            print(f"::warning::Instagram festival {x['file']}: {e}")
+        try:
+            token = call(PAGE, fields="access_token")["access_token"]
+            seen = {m.get("message", "").strip() for m in call(PAGE + "/published_posts", token=token, fields="message", limit=100).get("data", [])}
+            if x["caption"].strip() not in seen:
+                r = call(PAGE + "/photos", {"url": FEST + x["file"], "caption": x["caption"]}, token=token)
+                print("Facebook festival posted", x["file"], r.get("post_id"))
+        except (Exception, SystemExit) as e:
+            print(f"::warning::Facebook festival {x['file']}: {e}")
+
 def main():
     if os.environ.get("MODE") == "story":      # manual test: today's evening poster
         stories("p03.jpg")
@@ -165,6 +203,7 @@ def main():
     if os.environ.get("MODE") != "check":
         facebook(json.load(open("posts/posts.json", encoding="utf-8")))
         reels()
+        festivals()
 
 if __name__ == "__main__":
     main()
