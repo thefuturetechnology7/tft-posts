@@ -107,12 +107,12 @@ def instagram():
 REELS = "https://raw.githubusercontent.com/thefuturetechnology7/tft-posts/main/reels/"
 
 def reels_due(now):
-    """Reels dated today (from 18:00) or missed in the last two days."""
+    """Reels of today (first from 11:00, second from 18:00 IST) plus any missed in the last two days."""
     out = []
-    for r in json.load(open("reels/reels.json", encoding="utf-8")):
-        age = (now.date() - dt.date.fromisoformat(r["date"])).days
-        if 0 < age <= 2 or (age == 0 and now.hour >= 18):
-            out.append(r)
+    items = json.load(open("reels/reels.json", encoding="utf-8"))
+    for ages, limit in (((2, 1), 99), ((0,), sum(now.hour >= h for h in (11, 18)))):
+        day = [x for x in items if (now.date() - dt.date.fromisoformat(x["date"])).days in ages]
+        out += day[:limit]
     return out
 
 def instagram_reel(r):
