@@ -24,7 +24,7 @@ def due(now, total):
     day = (now.date() - START).days
     if day < 0:
         return []
-    slots = [s for s, hour in enumerate((11, 18)) if now.hour >= hour]
+    slots = [s for s, hour in enumerate((14, 19)) if now.hour >= hour]
     return [n for n in (day * 2 + s + 2 for s in slots) if n <= total]
 
 def facebook(posts):
@@ -107,10 +107,10 @@ def instagram():
 REELS = "https://raw.githubusercontent.com/thefuturetechnology7/tft-posts/main/reels/"
 
 def reels_due(now):
-    """Reels of today (first from 11:00, second from 18:00 IST) plus any missed in the last two days."""
+    """Reels of today (first from 11:00, second from 19:00 IST) plus any missed in the last two days."""
     out = []
     items = json.load(open("reels/reels.json", encoding="utf-8"))
-    for ages, limit in (((2, 1), 99), ((0,), sum(now.hour >= h for h in (11, 18)))):
+    for ages, limit in (((2, 1), 99), ((0,), sum(now.hour >= h for h in (14, 19)))):
         day = [x for x in items if (now.date() - dt.date.fromisoformat(x["date"])).days in ages]
         out += day[:limit]
     return out
@@ -160,10 +160,10 @@ def reels():
 FEST = "https://raw.githubusercontent.com/thefuturetechnology7/tft-posts/main/festivals/"
 
 def festivals_due(now):
-    """Festival posters of today (first one from 11:00, second from 18:00) plus any missed yesterday."""
+    """Festival posters of today (first one from 14:00, second from 19:00) plus any missed yesterday."""
     out = []
     items = json.load(open("festivals/festivals.json", encoding="utf-8"))
-    for age, limit in ((1, 9), (0, sum(now.hour >= h for h in (11, 18)))):
+    for age, limit in ((1, 9), (0, sum(now.hour >= h for h in (14, 19)))):
         day = [x for x in items if (now.date() - dt.date.fromisoformat(x["date"])).days == age]
         out += day[:limit]
     return out
