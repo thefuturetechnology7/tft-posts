@@ -1,0 +1,22 @@
+name: Chatterbox voice
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install chatterbox-tts soundfile faster-whisper
+      - run: python voice/chat.py
+      - run: |
+          git config user.name "voice-bot"
+          git config user.email "voice-bot@users.noreply.github.com"
+          git add voice/chat
+          git commit -m "Chatterbox voice lines"
+          git pull --rebase
+          git push
