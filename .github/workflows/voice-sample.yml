@@ -11,12 +11,8 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - m: kokoro
-            pkg: kokoro soundfile
-          - m: chatterbox
-            pkg: chatterbox-tts soundfile
           - m: indic
-            pkg: git+https://github.com/huggingface/parler-tts.git soundfile
+            pkg: torch==2.6.0 git+https://github.com/huggingface/parler-tts.git soundfile
     steps:
       - uses: actions/checkout@v4
         with:
