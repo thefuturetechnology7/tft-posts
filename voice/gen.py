@@ -3,7 +3,7 @@ L = json.load(open("voice/lines.json", encoding="utf-8"))
 os.makedirs("voice/out", exist_ok=True); os.makedirs("voice/models", exist_ok=True)
 base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
 vj = json.load(urllib.request.urlopen(base + "voices.json"))
-WANT = ["hi_IN-pratham-medium", "hi_IN-priyamvada-medium"]
+WANT = ["hi_IN-pratham-medium"]
 ok = False
 for key in WANT:
     if key not in vj: print("missing", key); continue
