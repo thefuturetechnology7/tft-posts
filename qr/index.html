@@ -6,6 +6,7 @@ a{display:block;text-decoration:none;color:#fff;border-radius:16px;padding:16px;
 a small{display:block;font-weight:400;font-size:13px;opacity:.9;margin-top:3px}
 .ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}.fb{background:#1877f2}.g{background:#fff;color:#1a1a1a}.g b{display:block;color:#f5a623;font-size:30px;letter-spacing:5px}.pay{background:#12a150}.call{background:#24335f}
 [hidden]{display:none}
+#box{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:22px}#box div{background:#0b1530;border:1px solid #33467a;border-radius:20px;padding:22px;max-width:360px;width:100%}#box p{color:#fff;font-size:17px}#box[hidden]{display:none}
 </style></head><body><main>
 <h1>THE FUTURE TECHNOLOGY</h1><p>Computer · Laptop · Mobile · TV Repair · Gaming PC Build</p>
 <a class="ig" id="ig" href="https://www.instagram.com/the_future_technology7/">Instagram<small>➕ Follow karein</small></a>
@@ -16,8 +17,11 @@ a small{display:block;font-weight:400;font-size:13px;opacity:.9;margin-top:3px}
 <a class="call" href="tel:+919887753725">📞 9887753725</a>
 <a class="call" href="https://wa.me/919887753725">WhatsApp</a>
 <p>E-94, Shop No. 5, Yuvanshu Residency, near R.K Furniture, Murlipura Scheme, Sikar Road, Jaipur</p>
-</main><script>
+</main>
+<div id="box" hidden><div><p>Humari service achhi lagi? Google par review aur Insta/FB par follow karke support karein 🙏</p>
+<a class="g" href="https://search.google.com/local/writereview?placeid=ChIJQ9HsfcuzbTkRVEweil0j9Gk">⭐ Review dein</a>
+<a class="pay" id="go">💳 Payment karein</a></div></div><script>
 var UPI_ID="9887753725-2@ybl";
-if(UPI_ID){var p=document.getElementById("pay");p.href="upi://pay?pa="+encodeURIComponent(UPI_ID).replace("%40","@")+"&pn="+encodeURIComponent("The Future Technology")+"&cu=INR";p.hidden=false}
+if(UPI_ID){var p=document.getElementById("pay");p.href="upi://pay?pa="+encodeURIComponent(UPI_ID).replace("%40","@")+"&pn="+encodeURIComponent("The Future Technology")+"&cu=INR";p.hidden=false;var box=document.getElementById("box"),go=document.getElementById("go");go.href=p.href;p.onclick=function(e){e.preventDefault();box.hidden=false};go.onclick=function(){box.hidden=true};box.onclick=function(e){if(e.target===box)box.hidden=true}}
 if(/Android/i.test(navigator.userAgent)){[["ig","instagram.com/_u/the_future_technology7/","com.instagram.android"],["fb","www.facebook.com/111311528482664","com.facebook.katana"]].forEach(function(x){var a=document.getElementById(x[0]);a.href="intent://"+x[1]+"#Intent;scheme=https;package="+x[2]+";S.browser_fallback_url="+encodeURIComponent(a.href)+";end"})}
 </script></body></html>
