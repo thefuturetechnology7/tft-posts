@@ -6,6 +6,8 @@ PAGE = "111311528482664"
 FB_FIRST = 58   # posts 1-57 are already scheduled on Facebook up to 27 December
 API = "https://graph.facebook.com/"
 RAW = "https://raw.githubusercontent.com/thefuturetechnology7/tft-posts/main/posts/"
+STORY = "https://raw.githubusercontent.com/thefuturetechnology7/tft-posts/main/stories/"
+FEST_STORY = "https://raw.githubusercontent.com/thefuturetechnology7/tft-posts/main/festival_stories/"
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 START = dt.date(2026, 11, 30)   # first day uses p02 and p03
 
@@ -100,7 +102,7 @@ def instagram():
     else:
         sys.exit("Image processing timed out")
     print("Posted", p["file"], call(IG + "/media_publish", {"creation_id": box})["id"])
-    stories(p["file"])
+    stories(p["file"], STORY)
     if len(posts) - n < 6:
         print("::warning::Posters are about to run out")
 
@@ -183,7 +185,7 @@ def festivals():
                         sys.exit("Instagram festival post failed: " + status)
                     time.sleep(5)
                 print("Instagram festival posted", x["file"], call(IG + "/media_publish", {"creation_id": box})["id"])
-                stories(x["file"], FEST)
+                stories(x["file"], FEST_STORY)
         except (Exception, SystemExit) as e:
             print(f"::warning::Instagram festival {x['file']}: {e}")
         try:
@@ -197,7 +199,7 @@ def festivals():
 
 def main():
     if os.environ.get("MODE") == "story":      # manual test: today's evening poster
-        stories("p03.jpg")
+        stories("p03.jpg", STORY)
         return
     instagram()
     if os.environ.get("MODE") != "check":
