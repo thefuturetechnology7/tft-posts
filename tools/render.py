@@ -125,7 +125,7 @@ def render(v):
     wp=f"/tmp/{vid}.wav"; w=wave.open(wp,"wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes()); w.close()
     p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",wp,
         "-c:v","libx264","-preset","medium","-crf","16","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",f"reels/{vid}.mp4"],stdin=subprocess.PIPE)
-    titles=[v["title"],"Pehle ye dekhein","Hum kaise theek karte hain",{"v80":"Data transfer","v81":"Refresh rate check"}.get(v["id"], v["area"]+" repair")]
+    titles=[v["title"],"Pehle ye dekhein","Hum kaise theek karte hain",{"v80":"Data transfer","v81":"Refresh rate check","v102":"Dual monitor setup","v112":"Old PC upgrade"}.get(v["id"], v["area"]+" repair")]
     bases=[base(t) for t in titles]+[end_card()]
     rows=[[row(t,"!",RED) for t in v["signs"]],[],[row(t,str(i+1),ORANGE) for i,t in enumerate(v["steps"])],[row(t,str(i+1),ORANGE,True) for i,t in enumerate(v["check"])]]
     sheet=[]
