@@ -13,6 +13,7 @@ for key in WANT:
     model = "voice/models/" + key + ".onnx"
     for name, text in L.items():
         out = f"voice/out/{name}__{key}.wav"
+        if os.path.exists(out): ok = True; continue
         cmd = [sys.executable, "-m", "piper", "-m", model, "-f", out]
         r = subprocess.run(cmd + ["--length-scale", "1.08", "--noise-scale", "0.5", "--noise-w-scale", "0.6"], input=text.encode("utf-8"), capture_output=True)
         if r.returncode != 0:
