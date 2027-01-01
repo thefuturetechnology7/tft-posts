@@ -5,7 +5,8 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(__file__))
 from spec import V as V5
 from spec6 import V as V6
-V = V5 + V6
+from spec7 import V as V7
+V = V5 + V6 + V7
 W,H,FPS = 1080,1920,60
 NAVY=(14,27,61); ORANGE=(255,122,26); RED=(228,59,64); GREEN=(46,184,80); BG=(244,247,252); WHITE=(255,255,255); PALE=(221,229,245); GREY=(125,141,185)
 FP = glob.glob("/usr/share/fonts/**/Poppins-Bold.ttf", recursive=True)[0]
