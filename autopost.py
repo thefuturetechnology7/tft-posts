@@ -27,7 +27,17 @@ def due(now, total):
     if day < 0:
         return []
     slots = [s for s, hour in enumerate((14, 19)) if now.hour >= hour]
-    return [n for n in (day * 2 + s + 2 for s in slots) if n <= total]
+    return [day * 2 + s + 2 for s in slots]      # past the last poster, pick() repeats old ones
+
+def again(item, date):
+    """Backup repeat of old content; the date keeps the caption new, so duplicate checks still work."""
+    return dict(item, caption=f"\u267b\ufe0f Dobara dekhiye ({date:%d-%m-%Y})\n\n" + item["caption"])
+
+def pick(posts, n):
+    """Poster number n; once new posters run out, old ones come back in order."""
+    if n <= len(posts):
+        return posts[n - 1]
+    return again(posts[(n - len(posts) - 1) % len(posts)], START + dt.timedelta((n - 2) // 2))
 
 def facebook(posts):
     todo = [n for n in due(dt.datetime.now(IST), len(posts)) if n >= FB_FIRST]
@@ -37,9 +47,9 @@ def facebook(posts):
     token = call(PAGE, fields="access_token")["access_token"]
     recent = call(PAGE + "/published_posts", token=token, fields="message", limit=100).get("data", [])
     seen = {m.get("message", "").strip() for m in recent}
-    todo = [n for n in todo if posts[n - 1]["caption"].strip() not in seen]
+    todo = [n for n in todo if pick(posts, n)["caption"].strip() not in seen]
     if todo:
-        p = posts[todo[0] - 1]
+        p = pick(posts, todo[0])
         r = call(PAGE + "/photos", {"url": RAW + p["file"], "caption": p["caption"]}, token=token)
         print("Facebook posted", p["file"], r.get("post_id"))
 
@@ -85,12 +95,12 @@ def instagram():
         return
     recent = call(IG + "/media", fields="caption", limit=100).get("data", [])
     seen = {m.get("caption", "").strip() for m in recent}
-    todo = [n for n in due(dt.datetime.now(IST), len(posts)) if posts[n - 1]["caption"].strip() not in seen]
+    todo = [n for n in due(dt.datetime.now(IST), len(posts)) if pick(posts, n)["caption"].strip() not in seen]
     if not todo:
         print("Nothing due")
         return
     n = todo[0]          # one post per run
-    p = posts[n - 1]
+    p = pick(posts, n)
     box = call(IG + "/media", {"image_url": RAW + p["file"], "caption": p["caption"]})["id"]
     for _ in range(30):
         status = call(box, fields="status_code")["status_code"]
@@ -108,10 +118,22 @@ def instagram():
 
 REELS = "https://raw.githubusercontent.com/thefuturetechnology7/tft-posts/main/reels/"
 
+def with_backup(items, today):
+    """After the last new reel, repeat old voice reels (2 a day) so posting never stops."""
+    last = max(dt.date.fromisoformat(x["date"]) for x in items)
+    pool = [x for x in items if x["file"][0] == "v" or x["file"] == "g02.mp4"]
+    extra = []
+    for back in (2, 1, 0):
+        d = today - dt.timedelta(back)
+        if d > last:
+            k = ((d - last).days - 1) * 2
+            extra += [dict(again(pool[(k + i) % len(pool)], d), date=d.isoformat()) for i in (0, 1)]
+    return items + extra
+
 def reels_due(now):
     """Reels of today (first from 11:00, second from 19:00 IST) plus any missed in the last two days."""
     out = []
-    items = json.load(open("reels/reels.json", encoding="utf-8"))
+    items = with_backup(json.load(open("reels/reels.json", encoding="utf-8")), now.date())
     for ages, limit in (((2, 1), 99), ((0,), sum(now.hour >= h for h in (14, 19)))):
         day = [x for x in items if (now.date() - dt.date.fromisoformat(x["date"])).days in ages]
         out += day[:limit]
